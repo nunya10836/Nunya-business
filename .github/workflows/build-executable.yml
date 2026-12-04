@@ -1,0 +1,43 @@
+name: Build executable
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: Package existing Windows executable
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract executable
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:GITHUB_WORKSPACE "wand enh.zip"
+          $destination = Join-Path $env:GITHUB_WORKSPACE "wand enh"
+
+          if (-not (Test-Path $archive)) {
+            throw "Required archive not found: $archive"
+          }
+
+          Expand-Archive -Path $archive -DestinationPath $env:GITHUB_WORKSPACE -Force
+
+          $executable = Join-Path $destination "WandEnhancer.exe"
+          if (-not (Test-Path $executable)) {
+            throw "Executable not found after extracting archive: $executable"
+          }
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: wand-enhancer-windows
+          path: wand enh/WandEnhancer.exe
+          if-no-files-found: error
